@@ -1,114 +1,15 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+  <meta charset="UTF-8">
   <title>TaskFlow Capture</title>
-  <style>
-    :root {
-      --border-color: #e0e6ed;
-      --text-color: #1f2937;
-      --primary-color: #0c66e4;
-      --background-color: #f9fafb;
-      --hover-bg: #eef4ff;
-      --radius: 10px;
-    }
-
-    body {
-      font-family: "Inter", system-ui, -apple-system, sans-serif;
-      background: var(--background-color);
-      color: var(--text-color);
-      width: 280px;
-      padding: 16px;
-      margin: 0;
-    }
-
-    h3 {
-      font-size: 16px;
-      margin-bottom: 16px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 600;
-    }
-
-    .header-icon {
-      width: 20px;
-      height: 20px;
-      opacity: 0.8;
-    }
-
-    .button-container {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    button {
-      background: white;
-      border: 1.5px solid var(--border-color);
-      border-radius: var(--radius);
-      padding: 10px;
-      font-size: 14px;
-      cursor: pointer;
-      color: var(--text-color);
-      transition: all 0.2s ease;
-      display: flex;
-      align-items: center;
-      justify-content: left;
-      gap: 6px;
-    }
-
-    button:hover {
-      background: var(--hover-bg);
-      border-color: var(--primary-color);
-      color: var(--primary-color);
-      box-shadow: 0 0 0 3px rgba(12, 102, 228, 0.1);
-    }
-
-    .icon {
-      width: 16px;
-      height: 16px;
-      opacity: 0.7;
-    }
-
-    #status {
-      margin-top: 8px;
-      font-size: 12px;
-      color: #555;
-      text-align: center;
-    }
-
-    #previewContainer {
-      margin-top: 10px;
-      max-height: 120px;
-      overflow-x: auto;
-      display: flex;
-      gap: 6px;
-      padding-bottom: 4px;
-    }
-
-    .thumbnail {
-      width: 50px;
-      height: 50px;
-      object-fit: cover;
-      border-radius: 6px;
-      border: 1px solid #ccc;
-    }
-
-    footer {
-      margin-top: 10px;
-      font-size: 11px;
-      text-align: center;
-      color: #999;
-    }
-  </style>
+  <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-  <h3>
-    <img src="camera.svg" class="header-icon" alt="Camera icon" />
-    TaskFlow Capture
-  </h3>
+  <!-- Onboarding above the buttons -->
+  <div id="onboardingContainer"></div>
 
+  <!-- Buttons with icons (unchanged) -->
   <div class="button-container">
     <button id="fullPageBtn">
       <img src="document-outline.svg" class="icon" /> Capture Full Page
@@ -120,8 +21,6 @@
 
   <div id="status">Ready to capture.</div>
   <div id="previewContainer"></div>
-
-  <footer>Powered by TaskFlow AI</footer>
 
   <script src="popup.js"></script>
 </body>

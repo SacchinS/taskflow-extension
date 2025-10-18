@@ -2,13 +2,16 @@
   "manifest_version": 3,
   "name": "TaskFlow Screenshot Capture",
   "version": "1.0",
-  "description": "Capture screenshots and send to API",
-  "permissions": ["activeTab", "storage"],
+  "description": "Capture full-page screenshots and save previews.",
+  "permissions": ["activeTab", "storage", "tabs", "downloads"],
   "background": {
     "service_worker": "background.js"
   },
   "action": {
     "default_popup": "popup.html",
     "default_icon": "icon.png"
+  },
+  "icons": {
+    "48": "icon.png"
   }
 }

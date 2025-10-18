@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>TaskFlow Onboarding</title>
+  <link rel="stylesheet" href="onboarding.css">
+</head>
+<body>
+  <div class="onboarding-container">
+
+    <!-- Step 1: Welcome -->
+    <div class="step" id="step-1">
+      <h2>Welcome to TaskFlow AI!</h2>
+      <p>Let's set up your classes so we can help you manage assignments and projects.</p>
+      <button id="startBtn">Get Started</button>
+    </div>
+
+    <!-- Step 2: Enter Classes -->
+    <div class="step" id="step-2" style="display:none;">
+      <h2>Add Your Classes</h2>
+      <div id="classList"></div>
+      <button id="addClassBtn">Add Another Class</button>
+      <div class="actions">
+        <button id="prevStepBtn">Back</button>
+        <button id="nextStepBtn">Next</button>
+      </div>
+    </div>
+
+    <!-- Step 3: AI Demo -->
+    <div class="step" id="step-3" style="display:none;">
+      <h2>How TaskFlow Helps You</h2>
+      <ul>
+        <li>Assignments → Research, Draft, Submit</li>
+        <li>Projects → Brainstorm, Outline, Code, Test</li>
+        <li>Events → Prepare, Attend, Review</li>
+      </ul>
+      <button id="finishBtn">Finish</button>
+    </div>
+
+  </div>
+
+  <script src="onboarding.js"></script>
+</body>
+</html>
