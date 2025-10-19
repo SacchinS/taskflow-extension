@@ -19,10 +19,6 @@
     "scopes": ["read:me"],
     "redirect_uri": "https://<YOUR_EXTENSION_ID>.chromiumapp.org/"
   },
-  "host_permissions": ["https://auth.atlassian.com/*"],
-  "action": {
-    "default_popup": "popup.html"
-  },
   "icons": {
     "48": "icons/icon.png"
   },
@@ -33,5 +29,4 @@
   }
 ],
   "host_permissions": ["https://auth.atlassian.com/*"]
-
 }

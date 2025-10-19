@@ -126,21 +126,45 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   captureBtn.addEventListener("click", () => {
-    chrome.runtime.sendMessage({ type: "capturePage" }, (response) => {
-      if (!response || !response.image) return alert("Failed to capture screenshot");
+  chrome.runtime.sendMessage({ type: "capturePage" }, (response) => {
+    if (!response || !response.image) return alert("Failed to capture screenshot");
 
-      screenshotPreview.src = response.image;
-      screenshotPreviewContainer.style.display = "block";
-      assignmentFormContainer.style.display = "block";
+    screenshotPreview.src = response.image;
+    screenshotPreviewContainer.style.display = "block";
+    assignmentFormContainer.style.display = "block";
 
-      // Pre-fill fields (mocked OCR)
-      document.getElementById("name").value = "Read Chapter 5";
-      document.getElementById("dueDate").value = "2025-10-24";
-      document.getElementById("description").value = "Read chapter 5 and answer questions 1-6.";
-      document.getElementById("links").value = "https://example.com/chapter5";
-      document.getElementById("labels").value = "reading";
-    });
+    // Pre-fill fields (mocked OCR)
+    document.getElementById("name").value = "Read Chapter 5";
+    document.getElementById("dueDate").value = "2025-10-24";
+    document.getElementById("description").value = "Read chapter 5 and answer questions 1-6.";
+    document.getElementById("links").value = "https://example.com/chapter5";
+    document.getElementById("labels").value = "reading";
+
+    // --- AUTOMATIC JSON EXPORT ---
+    const data = {
+      image: response.image, // base64 PNG
+      labels: [
+        "Math 101",
+        "Physics 202",
+        "History 110",
+        "Computer Science 301"
+      ]
+    };
+
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "assignment_export.json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    console.log("Screenshot + classes JSON exported automatically");
   });
+});
+
 
   assignmentForm.addEventListener("submit", (e) => {
     e.preventDefault();
