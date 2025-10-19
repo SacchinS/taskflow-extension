@@ -1,42 +1,27 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html>
 <head>
-  <meta charset="UTF-8">
-  <title>TaskFlow Onboarding</title>
-  <link rel="stylesheet" href="onboarding.css">
+  <meta charset="utf-8" />
+  <title>Onboarding — TaskFlow</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .form-row{display:flex;gap:8px;margin-top:8px}
+    .class-item{display:flex;gap:8px;align-items:center;padding:10px;border-radius:10px;background:#fbfdff;margin-top:8px}
+    .remove{background:#ff4d4f;color:#fff;border:none;padding:6px 8px;border-radius:8px}
+  </style>
 </head>
 <body>
-  <div class="onboarding-container">
-
-    <!-- Step 1: Welcome -->
-    <div class="step" id="step-1">
-      <h2>Welcome to TaskFlow AI!</h2>
-      <p>Let's set up your classes so we can help you manage assignments and projects.</p>
-      <button id="startBtn">Get Started</button>
+  <div class="container card" style="max-width:480px;margin:18px auto">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div><strong>Setup classes</strong><div class="muted">Add classes you take — used for verification & Jira mapping</div></div>
     </div>
 
-    <!-- Step 2: Enter Classes -->
-    <div class="step" id="step-2" style="display:none;">
-      <h2>Add Your Classes</h2>
-      <div id="classList"></div>
-      <button id="addClassBtn">Add Another Class</button>
-      <div class="actions">
-        <button id="prevStepBtn">Back</button>
-        <button id="nextStepBtn">Next</button>
-      </div>
-    </div>
+    <div id="classList"></div>
 
-    <!-- Step 3: AI Demo -->
-    <div class="step" id="step-3" style="display:none;">
-      <h2>How TaskFlow Helps You</h2>
-      <ul>
-        <li>Assignments → Research, Draft, Submit</li>
-        <li>Projects → Brainstorm, Outline, Code, Test</li>
-        <li>Events → Prepare, Attend, Review</li>
-      </ul>
-      <button id="finishBtn">Finish</button>
+    <div style="margin-top:12px;display:flex;gap:8px">
+      <button id="addClass" class="btn secondary">+ Add class</button>
+      <button id="saveClasses" class="btn" style="flex:1">Save</button>
     </div>
-
   </div>
 
   <script src="onboarding.js"></script>

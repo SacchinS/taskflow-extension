@@ -1,26 +1,49 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>TaskFlow Capture</title>
-  <link rel="stylesheet" href="popup.css">
+  <meta charset="UTF-8" />
+  <title>Student Jira Assistant</title>
+  <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
-  <!-- Onboarding above the buttons -->
-  <div id="onboardingContainer"></div>
+<body class="popup-body">
+  <div class="popup-card fade-in">
+    <div class="header">
+      <img src="icons/icon.png" class="logo" />
+      <h2>Taskflow AI</h2>
+    </div>
 
-  <!-- Buttons with icons (unchanged) -->
-  <div class="button-container">
-    <button id="fullPageBtn">
-      <img src="document-outline.svg" class="icon" /> Capture Full Page
-    </button>
-    <button id="finishBtn">
-      <img src="checkmark-circle-outline.svg" class="icon" /> Finish Session
-    </button>
+    <p class="subtitle">Organize class assignments</p>
+
+    <button id="captureBtn" class="primary-btn">Capture Assignment</button>
+    <p class="note">Full-page screenshot capture</p>
+
+    <!-- Screenshot preview -->
+    <div id="screenshotPreviewContainer" style="margin-top:16px; text-align:center; display:none;">
+      <img id="screenshotPreview" style="max-width:100%; border-radius:8px; margin-bottom:12px;" />
+    </div>
+
+    <!-- Assignment form -->
+    <div id="assignmentFormContainer" style="display:none;">
+      <form id="assignmentForm" class="form-grid">
+        <label>Name</label>
+        <input id="name" placeholder="Enter assignment name" />
+
+        <label>Due Date</label>
+        <input id="dueDate" type="date" />
+
+        <label>Description</label>
+        <textarea id="description" placeholder="Brief summary..."></textarea>
+
+        <label>Links</label>
+        <textarea id="links" placeholder="Enter URLs, one per line"></textarea>
+
+        <label>Labels</label>
+        <input id="labels" placeholder="e.g., homework, project" />
+
+        <button type="submit" class="primary-btn">Confirm & Save</button>
+      </form>
+    </div>
   </div>
-
-  <div id="status">Ready to capture.</div>
-  <div id="previewContainer"></div>
 
   <script src="popup.js"></script>
 </body>

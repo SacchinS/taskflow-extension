@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Verify Assignment</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="verify-body">
+    <div class="verify-card fade-in">
+      <h2>📝 Verify Assignment</h2>
+      <p class="subtitle">Review and edit before sending to Jira</p>
+
+      <form id="verifyForm" class="form-grid">
+        <label>Title</label>
+        <input id="title" placeholder="Enter assignment title" />
+
+        <label>Due Date</label>
+        <input id="dueDate" type="date" />
+
+        <label>Description</label>
+        <textarea id="description" placeholder="Brief summary..."></textarea>
+
+        <label>Labels</label>
+        <input id="labels" placeholder="e.g., homework, project" />
+
+        <button type="submit" class="primary-btn">✅ Confirm & Save</button>
+      </form>
+    </div>
+
+    <script src="verify.js"></script>
+  </body>
+</html>
