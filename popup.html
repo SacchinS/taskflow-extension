@@ -2,55 +2,58 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Taskflow AI</title>
+  <title>Student Jira Assistant</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body class="popup-body">
+  <div class="popup-card fade-in">
 
-  <!-- Sign-in Screen -->
-  <div id="signinScreen" class="screen fade-in">
-    <div class="popup-card">
-      <div class="header">
-        <img src="icons/icon.png" class="logo" />
-        <h2>Taskflow AI</h2>
-      </div>
-      <p class="subtitle">Sign in with Atlassian to continue</p>
-      <button id="signinBtn" class="primary-btn">Sign In</button>
-    </div>
-  </div>
-
-  <!-- Capture Assignment Screen -->
-  <div id="captureScreen" class="screen fade-in" style="display:none; flex-direction:column;">
-    <p class="subtitle" id="subtitleText">Your workspace for organizing class assignments.</p>
-    
-    <button id="captureBtn" class="primary-btn">Capture Assignment</button>
-
-    <div id="previewHeader" class="preview-header" style="display:none; margin-top:12px; display:flex; align-items:center; gap:6px;">
-      <img src="icons/icon.png" class="logo-small" />
-      <h3 class="title-small">Taskflow AI</h3>
+    <!-- Header -->
+    <div class="header">
+      <img src="icons/icon.png" class="logo" />
+      <h2>Taskflow AI</h2>
     </div>
 
-    <div id="screenshotPreviewContainer" style="display:none; margin-top:8px; text-align:center;">
-      <img id="screenshotPreview" style="max-width:100%; height:auto; object-fit:contain;" />
+    <!-- Sign-in screen -->
+    <div id="signinScreen" style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <p class="subtitle" id="subtitleText">Sign in to your Atlassian account to continue</p>
+      <button id="signinBtn" class="primary-btn">Sign in with Atlassian</button>
     </div>
 
-    <div id="assignmentFormContainer" style="display:none; width:100%; margin-top:8px;">
+    <!-- Capture screen -->
+    <p class="subtitle" id="subtitleText" style="display:block;">Organize class assignments</p>
+    <button id="captureBtn" class="primary-btn" style="display:none;">Capture Assignment</button>
+    <button id="signoutBtn" class="primary-btn" style="display:none; background:#ff4d4f;">Sign Out</button>
+    <p class="note">Full-page screenshot capture</p>
+
+    <!-- Screenshot preview -->
+    <div id="screenshotPreviewContainer" style="margin-top:16px; text-align:center; display:none;">
+      <img id="screenshotPreview" style="max-width:100%; border-radius:8px; margin-bottom:12px;" />
+    </div>
+
+    <!-- Assignment form -->
+    <div id="assignmentFormContainer" style="display:none;">
       <form id="assignmentForm" class="form-grid">
         <label>Name</label>
-        <input id="name" placeholder="Assignment title" />
+        <input id="name" placeholder="Enter assignment name" />
+
         <label>Due Date</label>
         <input id="dueDate" type="date" />
+
         <label>Description</label>
         <textarea id="description" placeholder="Brief summary..."></textarea>
+
         <label>Links</label>
-        <input id="links" placeholder="https://example.com" />
+        <textarea id="links" placeholder="Enter URLs, one per line"></textarea>
+
         <label>Labels</label>
         <input id="labels" placeholder="e.g., homework, project" />
-        <button type="submit" class="primary-btn">✅ Confirm & Save</button>
+
+        <button type="submit" class="primary-btn">Confirm & Save</button>
+
       </form>
     </div>
 
-    <button id="signoutBtn" class="primary-btn" style="background:#ff4d4f;margin-top:8px;">Sign Out</button>
   </div>
 
   <script src="popup.js"></script>

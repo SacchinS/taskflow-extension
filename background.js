@@ -12,7 +12,6 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           return;
         }
 
-        // Extract access_token from URL
         const m = redirectUrl.match(/access_token=([^&]+)/);
         if (m && m[1]) {
           const token = m[1];
@@ -25,6 +24,18 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       }
     );
 
-    return true; // Keep the message channel open for async response
+    return true; // keep async response open
+  }
+
+  // --- Capture screenshot handler ---
+  if (msg.type === "capturePage") {
+    chrome.tabs.captureVisibleTab(null, { format: "png" }, (image) => {
+      if (chrome.runtime.lastError || !image) {
+        sendResponse({ error: chrome.runtime.lastError?.message || "No image returned" });
+      } else {
+        sendResponse({ image });
+      }
+    });
+    return true; // keep async response open
   }
 });
