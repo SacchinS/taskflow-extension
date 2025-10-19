@@ -11,16 +11,27 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 600px;
-  width: 380px;
+  height: 800px;
+  width: 500px;
+  overflow-y: auto;
 }
 
-.popup-card {
+.screen {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  pointer-events: auto;
+  padding: 24px;
+}
+
+.popup-card, .verify-card {
   background: white;
   border-radius: 16px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.1);
   padding: 24px;
-  width: 100%;
+  width: 90%;
   text-align: center;
   animation: fadeIn 0.5s ease;
 }
@@ -36,6 +47,16 @@ body {
   width: 60px;
   height: auto;
   margin-bottom: 8px;
+}
+
+.logo-small {
+  width: 24px;
+  height: auto;
+}
+
+.title-small {
+  font-size: 16px;
+  margin: 0;
 }
 
 .subtitle {
@@ -55,16 +76,11 @@ body {
   transition: background 0.2s ease;
   margin-top: 10px;
   width: 100%;
+  z-index: 10;
 }
 
 .primary-btn:hover {
   background: #0747a6;
-}
-
-.note {
-  font-size: 11px;
-  color: #a5adba;
-  margin-top: 6px;
 }
 
 .form-grid {
@@ -91,7 +107,7 @@ input:focus, textarea:focus {
 
 textarea {
   resize: none;
-  height: 60px;
+  height: 80px;
 }
 
 .fade-in {
