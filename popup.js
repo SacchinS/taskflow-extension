@@ -62,59 +62,35 @@ document.addEventListener("DOMContentLoaded", () => {
     `;
 
     div.querySelector(".remove").addEventListener("click", () => div.remove());
-
     classListEl.appendChild(div);
   }
 
   function initClassSetup() {
-    // Clear existing items to avoid duplicates
     classListEl.innerHTML = "";
-
-    // Populate saved classes
     chrome.storage.local.get("classes", (res) => {
       const classes = res.classes || [];
       if (classes.length > 0) {
         classes.forEach(addClassItem);
       } else {
-        addClassItem(); // at least one blank input
+        addClassItem();
       }
     });
   }
 
-  // ===== Event Listeners =====
   addClassBtn.addEventListener("click", () => addClassItem());
 
-  // Save classes
   saveClassesBtn.addEventListener("click", async () => {
     const classes = Array.from(classListEl.querySelectorAll(".class-item"))
       .map(el => el.querySelector(".class-name").value.trim())
       .filter(c => c);
 
-    if (classes.length === 0) {
-      return alert("Please add at least one class.");
-    }
+    if (classes.length === 0) return alert("Please add at least one class.");
 
-    // Save to Chrome storage
     await chrome.storage.local.set({ classes });
 
-    // ===== Download classes as a JS file =====
-    const arrayContent = `const classes = [\n  ${classes.map(c => `"${c}"`).join(",\n  ")}\n];\n`;
-    const blob = new Blob([arrayContent], { type: "text/javascript" });
-    const url = URL.createObjectURL(blob);
-
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "classes.js";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-
-    // Show capture screen
     classSetupScreen.style.display = "none";
     showCaptureScreen();
   });
-
 
   signoutBtn.addEventListener("click", () => {
     chrome.storage.local.remove(["signedIn", "token"], () => {
@@ -125,115 +101,122 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  captureBtn.addEventListener("click", () => {
-  chrome.runtime.sendMessage({ type: "capturePage" }, (response) => {
-    if (!response || !response.image) return alert("Failed to capture screenshot");
-
-    screenshotPreview.src = response.image;
-    screenshotPreviewContainer.style.display = "block";
-    assignmentFormContainer.style.display = "block";
-
-    // Pre-fill fields (mocked OCR)
-    document.getElementById("name").value = "Read Chapter 5";
-    document.getElementById("dueDate").value = "2025-10-24";
-    document.getElementById("description").value = "Read chapter 5 and answer questions 1-6.";
-    document.getElementById("links").value = "https://example.com/chapter5";
-    document.getElementById("labels").value = "reading";
-
-    // --- AUTOMATIC JSON EXPORT ---
-    const data = {
-      image: response.image, // base64 PNG
-      labels: [
-        "Math 101",
-        "Physics 202",
-        "History 110",
-        "Computer Science 301"
-      ]
-    };
-
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "assignment_export.json";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    console.log("Screenshot + classes JSON exported automatically");
-  });
-});
-
-
-  assignmentForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const assignment = {
-      name: document.getElementById("name").value,
-      dueDate: document.getElementById("dueDate").value,
-      description: document.getElementById("description").value,
-      links: document.getElementById("links").value.split("\n").map(l => l.trim()).filter(Boolean),
-      labels: document.getElementById("labels").value,
-      screenshot: screenshotPreview.src
-    };
-
-    console.log("Assignment confirmed:", assignment);
-    alert("✅ Assignment saved locally (mocked Jira sync).");
-
+  // ===== Capture & Pre-fill Form =====
+  captureBtn.addEventListener("click", async () => {
     screenshotPreviewContainer.style.display = "none";
     assignmentFormContainer.style.display = "none";
-    assignmentForm.reset();
+
+    chrome.runtime.sendMessage({ type: "capturePage" }, async (response) => {
+      if (!response || !response.image) return alert("Failed to capture screenshot");
+
+      screenshotPreview.src = response.image;
+
+      const labels = ["Math 101", "Psych 210", "Chemistry 301"];
+      const localJSON = { image: response.image, labels };
+
+      try {
+        const serverResp = await fetch("https://process-image-server.onrender.com/process-image", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(localJSON)
+        });
+
+        if (!serverResp.ok) throw new Error(`Server returned ${serverResp.status}`);
+        const json = await serverResp.json();
+
+        console.log("Processed JSON:", json);
+
+        const task = json.tasks && json.tasks[0] ? json.tasks[0] : null;
+        if (task) {
+          const mapping = {
+            name: "name",
+            dueDate: "due_date",
+            description: "description",
+            labels: "label",
+            links: null
+          };
+
+          Object.entries(mapping).forEach(([fieldId, jsonKey]) => {
+            const el = document.getElementById(fieldId);
+            if (!el) return;
+            if (jsonKey && task[jsonKey] !== undefined) el.value = task[jsonKey];
+            else if (fieldId === "links") el.value = "";
+          });
+
+          assignmentFormContainer.style.display = "block";
+          screenshotPreviewContainer.style.display = "block";
+        }
+      } catch (err) {
+        console.error("❌ Failed to process screenshot:", err);
+        alert(`❌ Failed to process screenshot: ${err.message}`);
+      }
+    });
+  });
+
+  // ===== Form Submission to Jira endpoint =====
+  assignmentForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const assignmentData = [
+      {
+        assignmentName: document.getElementById("name").value,
+        className: document.getElementById("labels").value,
+        types: "Assignment",
+        url: "",
+        dueDate: document.getElementById("dueDate").value,
+        description: document.getElementById("description").value
+      }
+    ];
+
+    try {
+      const response = await fetch("https://jira-task-adder-1.onrender.com/add-tasks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(assignmentData)
+      });
+
+      if (!response.ok) throw new Error(`Server returned ${response.status}`);
+      const result = await response.json();
+      console.log("Server response:", result);
+      alert("✅ Assignment sent successfully!");
+
+      screenshotPreviewContainer.style.display = "none";
+      assignmentFormContainer.style.display = "none";
+      assignmentForm.reset();
+    } catch (err) {
+      console.error("❌ Failed to send assignment:", err);
+      alert(`❌ Failed to send assignment: ${err.message}`);
+    }
   });
 
   // ===== Sign-in logic =====
   signinBtn.addEventListener("click", async () => {
-    try {
-      const clientId = "bmwHcCnVZmKrQ2cpMnX30zWPwf43cdxs"; 
-      const redirectUri = chrome.identity.getRedirectURL("atlassian_cb");
-      const stateValue = Math.random().toString(36).substring(2, 15);
-      const authUrl = `https://auth.atlassian.com/authorize?audience=api.atlassian.com&client_id=${clientId}&scope=read:me&redirect_uri=${encodeURIComponent(redirectUri)}&state=${stateValue}&response_type=code&prompt=consent`;
-
-      const redirectResponse = await new Promise((resolve, reject) => {
-        chrome.identity.launchWebAuthFlow(
-          { url: authUrl, interactive: true },
-          (responseUrl) => {
-            if (chrome.runtime.lastError || !responseUrl) reject(chrome.runtime.lastError);
-            else resolve(responseUrl);
-          }
-        );
-      });
-
-      // Sign-in succeeded
-      chrome.storage.local.set({ signedIn: true }, () => {
-        // Check if classes exist
+    chrome.runtime.sendMessage({ type: "login" }, (resp) => {
+      if (resp.success) {
         chrome.storage.local.get("classes", (res) => {
-          if (res.classes && res.classes.length > 0) {
-            showCaptureScreen();
-          } else {
+          if (res.classes && res.classes.length > 0) showCaptureScreen();
+          else {
             showClassSetupScreen();
             initClassSetup();
           }
         });
-      });
-    } catch (err) {
-      console.error("Sign-in failed:", err);
-      alert("❌ Sign-in failed. Try again.");
-    }
+      } else {
+        console.error("Sign-in failed:", resp.error);
+        alert("❌ Sign-in failed. Try again.");
+      }
+    });
   });
 
   // ===== On load, check signed-in state =====
   chrome.storage.local.get("signedIn", (res) => {
     if (res.signedIn) {
       chrome.storage.local.get("classes", (res2) => {
-        if (res2.classes && res2.classes.length > 0) {
-          showCaptureScreen();
-        } else {
+        if (res2.classes && res2.classes.length > 0) showCaptureScreen();
+        else {
           showClassSetupScreen();
           initClassSetup();
         }
       });
-    } else {
-      showSigninScreen();
-    }
+    } else showSigninScreen();
   });
 });
