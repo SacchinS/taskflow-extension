@@ -1,12 +1,17 @@
 {
   "manifest_version": 3,
-  "name": "Taskflow AI",
+  "name": "Taskflow",
   "version": "1.0",
   "permissions": [
     "storage",
+    "identity",
     "activeTab",
-    "tabs",
-    "identity"
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://auth.atlassian.com/*",
+    "https://jira-task-adder-1.onrender.com/*",
+    "https://process-image-server.onrender.com/*"
   ],
   "background": {
     "service_worker": "background.js"
@@ -15,18 +20,17 @@
     "default_popup": "popup.html"
   },
   "oauth2": {
-    "client_id": "<YOUR_CLIENT_ID>",
+    "client_id": "bmwHcCnVZmKrQ2cpMnX30zWPwf43cdxs",
     "scopes": ["read:me"],
-    "redirect_uri": "https://<YOUR_EXTENSION_ID>.chromiumapp.org/"
+    "redirect_uri": "https://negfpcioaleomhmekcjcehdghejihflj.chromiumapp.org/"
   },
   "icons": {
     "48": "icons/icon.png"
   },
   "web_accessible_resources": [
-  {
-    "resources": ["callback.html"],
-    "matches": ["<all_urls>"]
-  }
-],
-  "host_permissions": ["https://auth.atlassian.com/*"]
+    {
+      "resources": ["callback.html"],
+      "matches": ["<all_urls>"]
+    }
+  ]
 }
