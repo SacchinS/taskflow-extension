@@ -20,6 +20,19 @@
       <button id="signinBtn" class="primary-btn">Sign in with Atlassian</button>
     </div>
 
+    <!-- Class setup screen -->
+    <div id="classSetupScreen" style="display:none; flex-direction:column; align-items:center; gap:8px;">
+      <h3>Setup Your Classes</h3>
+      <p class="subtitle">Add the classes you are taking. These will become labels in Jira.</p>
+      <div id="classList"></div>
+
+      <div style="margin-top:12px; display:flex; gap:8px;">
+        <button id="addClassBtn" class="secondary-btn">+ Add Class</button>
+        <button id="saveClassesBtn" class="primary-btn" style="flex:1;">Save Classes</button>
+      </div>
+    </div>
+
+
     <!-- Capture screen -->
     <p class="subtitle" id="subtitleText" style="display:block;">Organize class assignments</p>
     <button id="captureBtn" class="primary-btn" style="display:none;">Capture Assignment</button>

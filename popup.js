@@ -1,95 +1,135 @@
 // ======== Popup.js: Taskflow AI with Atlassian Auth + Capture UI ========
 
 document.addEventListener("DOMContentLoaded", () => {
+  // ===== DOM Elements =====
   const signinScreen = document.getElementById("signinScreen");
   const signinBtn = document.getElementById("signinBtn");
-
   const captureBtn = document.getElementById("captureBtn");
-  const previewHeader = document.getElementById("previewHeader");
   const screenshotPreviewContainer = document.getElementById("screenshotPreviewContainer");
   const screenshotPreview = document.getElementById("screenshotPreview");
   const assignmentFormContainer = document.getElementById("assignmentFormContainer");
   const assignmentForm = document.getElementById("assignmentForm");
   const subtitleText = document.getElementById("subtitleText");
+  const signoutBtn = document.getElementById("signoutBtn");
+
+  // ===== Class Setup Elements =====
+  const classSetupScreen = document.getElementById("classSetupScreen");
+  const classListEl = document.getElementById("classList");
+  const addClassBtn = document.getElementById("addClassBtn");
+  const saveClassesBtn = document.getElementById("saveClassesBtn");
 
   // ===== Helper functions =====
-  function showCaptureScreen() {
-    signinScreen.style.display = "none";
-    captureBtn.style.display = "block";
-    signoutBtn.style.display = "block"; // show sign-out
-    subtitleText.style.display = "block";
-    screenshotPreviewContainer.style.display = "none";
-    assignmentFormContainer.style.display = "none";
-  }
-
   function showSigninScreen() {
     signinScreen.style.display = "flex";
     captureBtn.style.display = "none";
-    signoutBtn.style.display = "none"; // hide sign-out
+    signoutBtn.style.display = "none";
     subtitleText.style.display = "none";
+    classSetupScreen.style.display = "none";
     screenshotPreviewContainer.style.display = "none";
     assignmentFormContainer.style.display = "none";
   }
 
-  // ===== Check signed-in state on load =====
-  chrome.storage.local.get("signedIn", (res) => {
-    if (res.signedIn) {
-      showCaptureScreen();
-    } else {
-      showSigninScreen();
+  function showCaptureScreen() {
+    signinScreen.style.display = "none";
+    captureBtn.style.display = "block";
+    signoutBtn.style.display = "block";
+    subtitleText.style.display = "block";
+    classSetupScreen.style.display = "none";
+    screenshotPreviewContainer.style.display = "none";
+    assignmentFormContainer.style.display = "none";
+  }
+
+  function showClassSetupScreen() {
+    signinScreen.style.display = "none";
+    captureBtn.style.display = "none";
+    signoutBtn.style.display = "block";
+    subtitleText.style.display = "none";
+    classSetupScreen.style.display = "flex";
+  }
+
+  // ===== Class Setup Logic =====
+  function addClassItem(data = {}) {
+    const div = document.createElement("div");
+    div.className = "class-item";
+    div.style.display = "flex";
+    div.style.gap = "8px";
+    div.style.alignItems = "center";
+    div.style.marginTop = "8px";
+
+    div.innerHTML = `
+      <input class="class-name" placeholder="Class name (e.g. Math 101)" value="${data.name || ""}" />
+      <button class="remove">X</button>
+    `;
+
+    div.querySelector(".remove").addEventListener("click", () => div.remove());
+
+    classListEl.appendChild(div);
+  }
+
+  function initClassSetup() {
+    // Clear existing items to avoid duplicates
+    classListEl.innerHTML = "";
+
+    // Populate saved classes
+    chrome.storage.local.get("classes", (res) => {
+      const classes = res.classes || [];
+      if (classes.length > 0) {
+        classes.forEach(addClassItem);
+      } else {
+        addClassItem(); // at least one blank input
+      }
+    });
+  }
+
+  // ===== Event Listeners =====
+  addClassBtn.addEventListener("click", () => addClassItem());
+
+  // Save classes
+  saveClassesBtn.addEventListener("click", async () => {
+    const classes = Array.from(classListEl.querySelectorAll(".class-item"))
+      .map(el => el.querySelector(".class-name").value.trim())
+      .filter(c => c);
+
+    if (classes.length === 0) {
+      return alert("Please add at least one class.");
     }
+
+    // Save to Chrome storage
+    await chrome.storage.local.set({ classes });
+
+    // ===== Download classes as a JS file =====
+    const arrayContent = `const classes = [\n  ${classes.map(c => `"${c}"`).join(",\n  ")}\n];\n`;
+    const blob = new Blob([arrayContent], { type: "text/javascript" });
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "classes.js";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    // Show capture screen
+    classSetupScreen.style.display = "none";
+    showCaptureScreen();
   });
 
-  // ===== Real Atlassian Sign-in button =====
-  signinBtn.addEventListener("click", async () => {
-    try {
-      const clientId = "bmwHcCnVZmKrQ2cpMnX30zWPwf43cdxs"; // replace with your Atlassian app client ID
-      const redirectUri = chrome.identity.getRedirectURL("atlassian_cb");
-      const stateValue = Math.random().toString(36).substring(2, 15); // random state
-      const authUrl = `https://auth.atlassian.com/authorize?audience=api.atlassian.com&client_id=${clientId}&scope=read:me&redirect_uri=${encodeURIComponent(redirectUri)}&state=${stateValue}&response_type=code&prompt=consent`;
-
-      const redirectResponse = await new Promise((resolve, reject) => {
-        chrome.identity.launchWebAuthFlow(
-          { url: authUrl, interactive: true },
-          (responseUrl) => {
-            if (chrome.runtime.lastError || !responseUrl) reject(chrome.runtime.lastError);
-            else resolve(responseUrl);
-          }
-        );
-      });
-
-      // If we got here, sign-in succeeded
-      chrome.storage.local.set({ signedIn: true }, () => {
-        showCaptureScreen();
-      });
-    } catch (err) {
-      console.error("Sign-in failed:", err);
-      alert("❌ Sign-in failed. Try again.");
-    }
-  });
-
-  const signoutBtn = document.getElementById("signoutBtn");
 
   signoutBtn.addEventListener("click", () => {
-    // Clear token & signed-in state
     chrome.storage.local.remove(["signedIn", "token"], () => {
-      // Update UI
-      showSigninScreen(); // make sure you have a function that toggles UI back to sign-in
-      // Reset any capture screen elements if needed
+      showSigninScreen();
       screenshotPreviewContainer.style.display = "none";
       assignmentFormContainer.style.display = "none";
       assignmentForm.reset();
     });
   });
 
-
-  // ===== Capture Assignment button =====
   captureBtn.addEventListener("click", () => {
     chrome.runtime.sendMessage({ type: "capturePage" }, (response) => {
       if (!response || !response.image) return alert("Failed to capture screenshot");
 
-      const imageData = response.image;
-      screenshotPreview.src = imageData;
+      screenshotPreview.src = response.image;
       screenshotPreviewContainer.style.display = "block";
       assignmentFormContainer.style.display = "block";
 
@@ -102,7 +142,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // ===== Assignment Form Submission =====
   assignmentForm.addEventListener("submit", (e) => {
     e.preventDefault();
     const assignment = {
@@ -117,9 +156,60 @@ document.addEventListener("DOMContentLoaded", () => {
     console.log("Assignment confirmed:", assignment);
     alert("✅ Assignment saved locally (mocked Jira sync).");
 
-    // Reset form and preview
     screenshotPreviewContainer.style.display = "none";
     assignmentFormContainer.style.display = "none";
     assignmentForm.reset();
+  });
+
+  // ===== Sign-in logic =====
+  signinBtn.addEventListener("click", async () => {
+    try {
+      const clientId = "bmwHcCnVZmKrQ2cpMnX30zWPwf43cdxs"; 
+      const redirectUri = chrome.identity.getRedirectURL("atlassian_cb");
+      const stateValue = Math.random().toString(36).substring(2, 15);
+      const authUrl = `https://auth.atlassian.com/authorize?audience=api.atlassian.com&client_id=${clientId}&scope=read:me&redirect_uri=${encodeURIComponent(redirectUri)}&state=${stateValue}&response_type=code&prompt=consent`;
+
+      const redirectResponse = await new Promise((resolve, reject) => {
+        chrome.identity.launchWebAuthFlow(
+          { url: authUrl, interactive: true },
+          (responseUrl) => {
+            if (chrome.runtime.lastError || !responseUrl) reject(chrome.runtime.lastError);
+            else resolve(responseUrl);
+          }
+        );
+      });
+
+      // Sign-in succeeded
+      chrome.storage.local.set({ signedIn: true }, () => {
+        // Check if classes exist
+        chrome.storage.local.get("classes", (res) => {
+          if (res.classes && res.classes.length > 0) {
+            showCaptureScreen();
+          } else {
+            showClassSetupScreen();
+            initClassSetup();
+          }
+        });
+      });
+    } catch (err) {
+      console.error("Sign-in failed:", err);
+      alert("❌ Sign-in failed. Try again.");
+    }
+  });
+
+  // ===== On load, check signed-in state =====
+  chrome.storage.local.get("signedIn", (res) => {
+    if (res.signedIn) {
+      chrome.storage.local.get("classes", (res2) => {
+        if (res2.classes && res2.classes.length > 0) {
+          showCaptureScreen();
+        } else {
+          showClassSetupScreen();
+          initClassSetup();
+        }
+      });
+    } else {
+      showSigninScreen();
+    }
   });
 });
