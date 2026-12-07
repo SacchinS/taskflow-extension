@@ -2,70 +2,124 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Student Jira Assistant</title>
+  <title>Taskflow</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body class="popup-body">
-  <div class="popup-card fade-in">
+<body>
+  <div class="popup">
 
     <!-- Header -->
-    <div class="header">
-      <img src="icons/icon.png" class="logo" />
-      <h2>Taskflow</h2>
-    </div>
+    <header class="app-header" id="appHeader" hidden>
+      <img src="icons/icon.png" class="app-logo" alt="" />
+      <span class="app-name">Taskflow</span>
+      <span class="spacer"></span>
+      <button id="signoutBtn" class="icon-btn" title="Sign out" aria-label="Sign out" hidden>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+      </button>
+    </header>
 
-    <!-- Sign-in screen -->
-    <div id="signinScreen" style="display:flex; flex-direction:column; align-items:center; gap:8px;">
-      <p class="subtitle" id="subtitleText">Sign in to your Atlassian account to continue</p>
-      <button id="signinBtn" class="primary-btn">Sign in with Atlassian</button>
-    </div>
+    <!-- Sign-in -->
+    <section id="signinScreen" class="view hero" hidden>
+      <img src="icons/icon.png" class="hero-logo" alt="" />
+      <h1 class="title">Welcome to Taskflow</h1>
+      <p class="subtitle">Turn class assignments into Jira tasks in one click. Sign in to get started.</p>
+      <button id="signinBtn" class="btn btn-primary btn-lg btn-block">Sign in with Atlassian</button>
+      <p class="caption">We only request access to your basic profile.</p>
+    </section>
 
-    <!-- Class setup screen -->
-    <div id="classSetupScreen" style="display:none; flex-direction:column; align-items:center; gap:8px;">
-      <h3>Setup Your Classes</h3>
-      <p class="subtitle">Add the classes you are taking. These will become labels in Jira.</p>
-      <div id="classList"></div>
-
-      <div style="margin-top:12px; display:flex; gap:8px;">
-        <button id="addClassBtn" class="secondary-btn">+ Add Class</button>
-        <button id="saveClassesBtn" class="primary-btn" style="flex:1;">Save Classes</button>
+    <!-- Class setup -->
+    <section id="classSetupScreen" class="view" hidden>
+      <div class="view-head">
+        <h2 class="title-sm">Set up your classes</h2>
+        <p class="subtitle">Add the classes you're taking. Each one becomes a label in Jira.</p>
       </div>
-    </div>
 
+      <div id="classList" class="class-list"></div>
 
-    <!-- Capture screen -->
-    <p class="subtitle" id="subtitleText" style="display:none;">Organize class assignments</p>
-    <button id="captureBtn" class="primary-btn" style="display:none;">Capture Assignment</button>
-    <button id="signoutBtn" class="primary-btn" style="display:none; background:#ff4d4f;">Sign Out</button>
+      <div class="setup-actions">
+        <button id="addClassBtn" class="btn btn-dashed btn-block">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          Add class
+        </button>
+        <button id="saveClassesBtn" class="btn btn-primary btn-lg btn-block">Save classes</button>
+      </div>
+    </section>
 
-    <!-- Screenshot preview -->
-    <div id="screenshotPreviewContainer" style="margin-top:16px; text-align:center; display:none;">
-      <img id="screenshotPreview" style="max-width:100%; border-radius:8px; margin-bottom:12px;" />
-    </div>
+    <!-- Capture -->
+    <section id="captureScreen" class="view hero" hidden>
+      <div class="hero-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+      </div>
+      <h2 class="title-sm">Capture an assignment</h2>
+      <p class="subtitle" id="subtitleText">Open an assignment page, then capture it. We'll pull out the name, due date and details for you.</p>
+      <button id="captureBtn" class="btn btn-primary btn-lg btn-block">Capture this page</button>
+    </section>
 
-    <!-- Assignment form -->
-    <div id="assignmentFormContainer" style="display:none;">
-      <form id="assignmentForm" class="form-grid">
-        <label>Name</label>
-        <input id="name" placeholder="Enter assignment name" />
+    <!-- Processing -->
+    <section id="loadingScreen" class="view loading" hidden>
+      <div class="spinner" role="status" aria-label="Loading"></div>
+      <h2 class="title-sm">Reading assignment…</h2>
+      <p class="subtitle">This can take a few seconds.</p>
+    </section>
 
-        <label>Due Date</label>
-        <input id="dueDate" type="date" />
+    <!-- Review -->
+    <section id="reviewScreen" class="view view-review" hidden>
+      <div class="view-head">
+        <h2 class="title-sm">Review assignment</h2>
+        <p class="subtitle">Check the details before adding it to Jira.</p>
+      </div>
 
-        <label>Description</label>
-        <textarea id="description" placeholder="Brief summary..."></textarea>
+      <div id="screenshotPreviewContainer" class="preview">
+        <img id="screenshotPreview" alt="Captured page" />
+        <span class="preview-badge">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+          Captured page
+        </span>
+      </div>
 
-        <label>Links</label>
-        <textarea id="links" placeholder="Enter URLs, one per line"></textarea>
+      <div id="assignmentFormContainer">
+        <form id="assignmentForm" class="form">
+          <div class="field">
+            <label class="label" for="name">Name</label>
+            <input id="name" class="input" placeholder="Assignment name" autocomplete="off" />
+          </div>
 
-        <label>Labels</label>
-        <input id="labels" placeholder="e.g., homework, project" />
+          <div class="field-row">
+            <div class="field">
+              <label class="label" for="dueDate">Due date</label>
+              <input id="dueDate" class="input" type="date" />
+            </div>
+            <div class="field">
+              <label class="label" for="labels">Class</label>
+              <input id="labels" class="input" placeholder="e.g. Math 101" list="classOptions" autocomplete="off" />
+              <datalist id="classOptions"></datalist>
+            </div>
+          </div>
 
-        <button type="submit" class="primary-btn">Confirm & Save</button>
+          <div class="field">
+            <label class="label" for="description">Description</label>
+            <textarea id="description" class="textarea" rows="3" placeholder="Brief summary"></textarea>
+          </div>
 
-      </form>
-    </div>
+          <div class="field">
+            <label class="label" for="links">Links <span class="optional">· optional</span></label>
+            <textarea id="links" class="textarea" rows="2" placeholder="One URL per line"></textarea>
+          </div>
 
+          <div class="sticky-footer">
+            <button type="button" id="cancelReviewBtn" class="btn btn-secondary">Cancel</button>
+            <button type="submit" id="submitBtn" class="btn btn-primary">Add to Jira</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span class="toast-icon" id="toastIcon"></span>
+    <span id="toastText"></span>
   </div>
 
   <script src="popup.js"></script>

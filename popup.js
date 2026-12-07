@@ -1,63 +1,91 @@
 document.addEventListener("DOMContentLoaded", () => {
   // ===== DOM Elements =====
-  const signinScreen = document.getElementById("signinScreen");
-  const signinBtn = document.getElementById("signinBtn");
-  const captureBtn = document.getElementById("captureBtn");
-  const screenshotPreviewContainer = document.getElementById("screenshotPreviewContainer");
-  const screenshotPreview = document.getElementById("screenshotPreview");
-  const assignmentFormContainer = document.getElementById("assignmentFormContainer");
-  const assignmentForm = document.getElementById("assignmentForm");
-  const subtitleText = document.getElementById("subtitleText");
-  const signoutBtn = document.getElementById("signoutBtn");
+  const $ = (id) => document.getElementById(id);
 
-  // ===== Class Setup =====
-  const classSetupScreen = document.getElementById("classSetupScreen");
-  const classListEl = document.getElementById("classList");
-  const addClassBtn = document.getElementById("addClassBtn");
-  const saveClassesBtn = document.getElementById("saveClassesBtn");
+  const appHeader = $("appHeader");
+  const signoutBtn = $("signoutBtn");
+
+  const signinBtn = $("signinBtn");
+  const captureBtn = $("captureBtn");
+  const screenshotPreview = $("screenshotPreview");
+  const assignmentForm = $("assignmentForm");
+  const submitBtn = $("submitBtn");
+  const cancelReviewBtn = $("cancelReviewBtn");
+  const classOptions = $("classOptions");
+
+  const classListEl = $("classList");
+  const addClassBtn = $("addClassBtn");
+  const saveClassesBtn = $("saveClassesBtn");
+
+  const views = {
+    signin: $("signinScreen"),
+    setup: $("classSetupScreen"),
+    capture: $("captureScreen"),
+    loading: $("loadingScreen"),
+    review: $("reviewScreen"),
+  };
+
+  // ===== Icons =====
+  const ICONS = {
+    success: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+    error: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 7v6M12 17h.01"/></svg>',
+    info: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 11v6M12 7h.01"/></svg>',
+    remove: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+  };
 
   // ===== Helper Functions =====
-  function showSigninScreen() {
-    signinScreen.style.display = "flex";
-    captureBtn.style.display = "none";
-    signoutBtn.style.display = "none";
-    subtitleText.style.display = "none";
-    classSetupScreen.style.display = "none";
-    screenshotPreviewContainer.style.display = "none";
-    assignmentFormContainer.style.display = "none";
+  function showView(name) {
+    Object.entries(views).forEach(([key, el]) => { el.hidden = key !== name; });
+    const signedIn = name !== "signin";
+    appHeader.hidden = !signedIn;
+    signoutBtn.hidden = !signedIn || name === "loading";
+    window.scrollTo(0, 0);
   }
 
-  function showCaptureScreen() {
-    signinScreen.style.display = "none";
-    captureBtn.style.display = "block";
-    signoutBtn.style.display = "block";
-    subtitleText.style.display = "block";
-    classSetupScreen.style.display = "none";
-    screenshotPreviewContainer.style.display = "none";
-    assignmentFormContainer.style.display = "none";
+  const showSigninScreen = () => showView("signin");
+  const showCaptureScreen = () => showView("capture");
+  const showClassSetupScreen = () => showView("setup");
+
+  let toastTimer;
+  function toast(message, type = "info") {
+    const el = $("toast");
+    $("toastText").textContent = message;
+    $("toastIcon").innerHTML = ICONS[type] || ICONS.info;
+    el.className = `toast ${type} show`;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), type === "error" ? 5000 : 3000);
   }
 
-  function showClassSetupScreen() {
-    signinScreen.style.display = "none";
-    captureBtn.style.display = "none";
-    signoutBtn.style.display = "block";
-    subtitleText.style.display = "none";
-    classSetupScreen.style.display = "flex";
+  function setBusy(btn, busy, label) {
+    if (busy) {
+      btn.dataset.label = btn.innerHTML;
+      btn.innerHTML = `<span class="spinner"></span>${label}`;
+      btn.disabled = true;
+    } else {
+      if (btn.dataset.label) btn.innerHTML = btn.dataset.label;
+      btn.disabled = false;
+    }
   }
 
   function addClassItem(data = {}) {
+    const name = typeof data === "string" ? data : (data.name || "");
     const div = document.createElement("div");
     div.className = "class-item";
-    div.style.display = "flex";
-    div.style.gap = "8px";
-    div.style.alignItems = "center";
-    div.style.marginTop = "8px";
     div.innerHTML = `
-      <input class="class-name" placeholder="Class name (e.g. Math 101)" value="${data.name || ""}" />
-      <button class="remove">X</button>
+      <input class="input class-name" placeholder="Class name, e.g. Math 101" />
+      <button type="button" class="icon-btn danger remove" title="Remove" aria-label="Remove class">${ICONS.remove}</button>
     `;
-    div.querySelector(".remove").addEventListener("click", () => div.remove());
+    const input = div.querySelector(".class-name");
+    input.value = name;
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); addClassItem().focus(); }
+    });
+    div.querySelector(".remove").addEventListener("click", () => {
+      div.remove();
+      if (!classListEl.children.length) addClassItem();
+    });
     classListEl.appendChild(div);
+    return input;
   }
 
   function initClassSetup() {
@@ -69,109 +97,123 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  addClassBtn.addEventListener("click", () => addClassItem());
+  function loadClassOptions() {
+    chrome.storage.local.get("classes", (res) => {
+      classOptions.innerHTML = "";
+      (res.classes || []).forEach((c) => {
+        const opt = document.createElement("option");
+        opt.value = typeof c === "string" ? c : c.name;
+        classOptions.appendChild(opt);
+      });
+    });
+  }
+
+  addClassBtn.addEventListener("click", () => addClassItem().focus());
   saveClassesBtn.addEventListener("click", async () => {
     const classes = Array.from(classListEl.querySelectorAll(".class-item"))
       .map(el => el.querySelector(".class-name").value.trim())
       .filter(Boolean);
-    if (!classes.length) return alert("Please add at least one class.");
+    if (!classes.length) return toast("Add at least one class to continue.", "error");
     await chrome.storage.local.set({ classes });
-    classSetupScreen.style.display = "none";
     showCaptureScreen();
+    toast(`Saved ${classes.length} ${classes.length === 1 ? "class" : "classes"}.`, "success");
   });
 
   signoutBtn.addEventListener("click", () => {
     chrome.storage.local.remove(["signedIn", "token"], () => {
-      showSigninScreen();
-      screenshotPreviewContainer.style.display = "none";
-      assignmentFormContainer.style.display = "none";
       assignmentForm.reset();
+      showSigninScreen();
     });
   });
 
   // ===== Capture & Pre-fill Form =====
-  captureBtn.addEventListener("click", async () => {
-  // Hide the main capture UI elements
-  subtitleText.style.display = "none";    // hides "Organize class assignments"
-  captureBtn.style.display = "none";      // hides "Capture Assignment" button
-  signoutBtn.style.display = "none";      // hides "Sign Out" button
+  captureBtn.addEventListener("click", () => {
+    showView("loading");
 
-  // Hide the preview/form initially
-  screenshotPreviewContainer.style.display = "none";
-  assignmentFormContainer.style.display = "none";
-
-  chrome.runtime.sendMessage({ type: "capturePage" }, async (response) => {
-    if (!response?.image) return alert("Failed to capture screenshot");
-    screenshotPreview.src = response.image;
-
-    const localJSON = { image: response.image, labels: ["Math 101","Psych 210","Chemistry 301"] };
-
-    try {
-      const serverResp = await fetch("https://process-image-server.onrender.com/process-image", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(localJSON)
-      });
-      if (!serverResp.ok) throw new Error(`Server returned ${serverResp.status}`);
-      const json = await serverResp.json();
-      console.log("Processed JSON:", json);
-
-      const task = json.tasks?.[0];
-      if (task) {
-        const mapping = { name:"name", dueDate:"due_date", description:"description", labels:"label", links:null };
-        Object.entries(mapping).forEach(([fieldId,jsonKey])=>{
-          const el=document.getElementById(fieldId);
-          if(!el) return;
-          el.value = jsonKey ? task[jsonKey] : "";
-        });
-
-        // Show the screenshot & assignment form after processing
-        assignmentFormContainer.style.display = "block";
-        screenshotPreviewContainer.style.display = "block";
+    chrome.runtime.sendMessage({ type: "capturePage" }, async (response) => {
+      if (!response?.image) {
+        showCaptureScreen();
+        return toast("Couldn't capture this page. Try again.", "error");
       }
-    } catch(err) {
-      console.error("❌ Failed to process screenshot:", err);
-      alert(`❌ Failed to process screenshot: ${err.message}`);
-    }
-  });
-});
+      screenshotPreview.src = response.image;
 
+      const localJSON = { image: response.image, labels: ["Math 101","Psych 210","Chemistry 301"] };
+
+      try {
+        const serverResp = await fetch("https://process-image-server.onrender.com/process-image", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(localJSON)
+        });
+        if (!serverResp.ok) throw new Error(`Server returned ${serverResp.status}`);
+        const json = await serverResp.json();
+        console.log("Processed JSON:", json);
+
+        assignmentForm.reset();
+        const task = json.tasks?.[0];
+        if (task) {
+          const mapping = { name:"name", dueDate:"due_date", description:"description", labels:"label", links:null };
+          Object.entries(mapping).forEach(([fieldId,jsonKey])=>{
+            const el = $(fieldId);
+            if (!el) return;
+            el.value = jsonKey ? (task[jsonKey] ?? "") : "";
+          });
+        }
+
+        loadClassOptions();
+        showView("review");
+        if (!task) toast("No details found. Fill them in below.", "info");
+      } catch(err) {
+        console.error("Failed to process screenshot:", err);
+        showCaptureScreen();
+        toast(`Couldn't read the assignment: ${err.message}`, "error");
+      }
+    });
+  });
+
+  cancelReviewBtn.addEventListener("click", () => {
+    assignmentForm.reset();
+    showCaptureScreen();
+  });
 
   // ===== Submit assignment =====
   assignmentForm.addEventListener("submit", (e) => {
     e.preventDefault();
     const assignmentData = [{
-      assignmentName: document.getElementById("name").value,
-      className: document.getElementById("labels").value,
+      assignmentName: $("name").value,
+      className: $("labels").value,
       types: ["Assignment"],
       url: "",
-      dueDate: document.getElementById("dueDate").value,
-      description: document.getElementById("description").value
+      dueDate: $("dueDate").value,
+      description: $("description").value
     }];
+    setBusy(submitBtn, true, "Adding…");
     chrome.runtime.sendMessage({ type: "sendAssignment", data: assignmentData }, (resp) => {
-      if (resp.success) {
-        alert("✅ Assignment sent successfully!");
-        screenshotPreviewContainer.style.display = "none";
-        assignmentFormContainer.style.display = "none";
+      setBusy(submitBtn, false);
+      if (resp?.success) {
         assignmentForm.reset();
+        showCaptureScreen();
+        toast("Assignment added to Jira.", "success");
       } else {
-        console.error("❌ Failed to send assignment:", resp.error);
-        alert(`❌ Failed to send assignment: ${resp.error}`);
+        console.error("Failed to send assignment:", resp?.error);
+        toast(`Couldn't add to Jira: ${resp?.error || "Unknown error"}`, "error");
       }
     });
   });
 
   // ===== Sign-in =====
   signinBtn.addEventListener("click", () => {
+    setBusy(signinBtn, true, "Signing in…");
     chrome.runtime.sendMessage({ type: "login" }, (resp) => {
-      if (resp.success) {
+      setBusy(signinBtn, false);
+      if (resp?.success) {
         chrome.storage.local.get("classes", (res) => {
           if (res.classes?.length) showCaptureScreen();
           else { showClassSetupScreen(); initClassSetup(); }
         });
       } else {
-        console.error("Sign-in failed:", resp.error);
-        alert("❌ Sign-in failed. Try again.");
+        console.error("Sign-in failed:", resp?.error);
+        toast("Sign-in failed. Please try again.", "error");
       }
     });
   });

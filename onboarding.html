@@ -1,28 +1,32 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>Onboarding — TaskFlow</title>
+  <title>Set up classes · Taskflow</title>
   <link rel="stylesheet" href="styles.css" />
-  <style>
-    .form-row{display:flex;gap:8px;margin-top:8px}
-    .class-item{display:flex;gap:8px;align-items:center;padding:10px;border-radius:10px;background:#fbfdff;margin-top:8px}
-    .remove{background:#ff4d4f;color:#fff;border:none;padding:6px 8px;border-radius:8px}
-  </style>
 </head>
-<body>
-  <div class="container card" style="max-width:480px;margin:18px auto">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <div><strong>Setup classes</strong><div class="muted">Add classes you take — used for verification & Jira mapping</div></div>
+<body class="page-body">
+  <main class="page-card">
+    <div class="page-brand">
+      <img src="icons/icon.png" class="app-logo" alt="" />
+      <span class="app-name">Taskflow</span>
     </div>
 
-    <div id="classList"></div>
-
-    <div style="margin-top:12px;display:flex;gap:8px">
-      <button id="addClass" class="btn secondary">+ Add class</button>
-      <button id="saveClasses" class="btn" style="flex:1">Save</button>
+    <div class="view-head">
+      <h1 class="title">Set up your classes</h1>
+      <p class="subtitle">Add the classes you're taking. They're used to verify assignments and map them to Jira.</p>
     </div>
-  </div>
+
+    <div id="classList" class="class-list"></div>
+
+    <div class="setup-actions">
+      <button id="addClass" class="btn btn-dashed btn-block">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        Add class
+      </button>
+      <button id="saveClasses" class="btn btn-primary btn-lg btn-block">Save classes</button>
+    </div>
+  </main>
 
   <script src="onboarding.js"></script>
 </body>
