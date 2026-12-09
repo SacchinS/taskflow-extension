@@ -16,15 +16,21 @@ function addClassItem(data){
   const div = document.createElement("div");
   div.className = "class-item";
   div.innerHTML = `
-    <input class="class-name" placeholder="Class name (e.g. Physics 101)" value="${(data && data.name) || ""}" />
-    <input class="class-code" placeholder="Code (optional)" value="${(data && data.code) || ""}" />
-    <select class="class-type">
-      <option ${data && data.type==="Lecture"?"selected":""}>Lecture</option>
-      <option ${data && data.type==="Lab"?"selected":""}>Lab</option>
-      <option ${data && data.type==="Seminar"?"selected":""}>Seminar</option>
+    <input class="input class-name" placeholder="Class name, e.g. Physics 101" />
+    <input class="input class-code" placeholder="Code" />
+    <select class="select class-type">
+      <option>Lecture</option>
+      <option>Lab</option>
+      <option>Seminar</option>
     </select>
-    <button class="remove">X</button>
+    <button type="button" class="icon-btn danger remove" title="Remove" aria-label="Remove class">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
   `;
+  const name = typeof data === "string" ? data : (data && data.name) || "";
+  div.querySelector(".class-name").value = name;
+  div.querySelector(".class-code").value = (data && data.code) || "";
+  if (data && data.type) div.querySelector(".class-type").value = data.type;
   classListEl.appendChild(div);
   div.querySelector(".remove").addEventListener("click", ()=>div.remove());
 }

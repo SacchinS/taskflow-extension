@@ -2,30 +2,46 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <title>Verify Assignment</title>
+    <title>Verify assignment · Taskflow</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
-  <body class="verify-body">
-    <div class="verify-card fade-in">
-      <h2>📝 Verify Assignment</h2>
-      <p class="subtitle">Review and edit before sending to Jira</p>
+  <body class="page-body">
+    <main class="page-card">
+      <div class="page-brand">
+        <img src="icons/icon.png" class="app-logo" alt="" />
+        <span class="app-name">Taskflow</span>
+      </div>
 
-      <form id="verifyForm" class="form-grid">
-        <label>Title</label>
-        <input id="title" placeholder="Enter assignment title" />
+      <div class="view-head">
+        <h1 class="title">Verify assignment</h1>
+        <p class="subtitle">Review and edit the details before sending them to Jira.</p>
+      </div>
 
-        <label>Due Date</label>
-        <input id="dueDate" type="date" />
+      <form id="verifyForm" class="form">
+        <div class="field">
+          <label class="label" for="title">Title</label>
+          <input id="title" class="input" placeholder="Assignment title" autocomplete="off" />
+        </div>
 
-        <label>Description</label>
-        <textarea id="description" placeholder="Brief summary..."></textarea>
+        <div class="field-row">
+          <div class="field">
+            <label class="label" for="dueDate">Due date</label>
+            <input id="dueDate" class="input" type="date" />
+          </div>
+          <div class="field">
+            <label class="label" for="labels">Labels</label>
+            <input id="labels" class="input" placeholder="e.g. homework" autocomplete="off" />
+          </div>
+        </div>
 
-        <label>Labels</label>
-        <input id="labels" placeholder="e.g., homework, project" />
+        <div class="field">
+          <label class="label" for="description">Description</label>
+          <textarea id="description" class="textarea" rows="4" placeholder="Brief summary"></textarea>
+        </div>
 
-        <button type="submit" class="primary-btn">✅ Confirm & Save</button>
+        <button type="submit" class="btn btn-primary btn-lg btn-block">Confirm and save</button>
       </form>
-    </div>
+    </main>
 
     <script src="verify.js"></script>
   </body>

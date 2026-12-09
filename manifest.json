@@ -11,7 +11,7 @@
   "host_permissions": [
     "https://auth.atlassian.com/*",
     "https://jira-task-adder-1.onrender.com/*",
-    "https://process-image-server.onrender.com/*"
+    "http://127.0.0.1:47821/*"
   ],
   "background": {
     "service_worker": "background.js"
