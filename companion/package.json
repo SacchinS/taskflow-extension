@@ -1,0 +1,14 @@
+{
+  "name": "taskflow-companion",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local-only OCR server for the Taskflow extension, using your Claude Code login",
+  "type": "module",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.3.251"
+  }
+}

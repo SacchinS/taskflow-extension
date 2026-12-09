@@ -1,3 +1,7 @@
+// Local Taskflow companion (companion/server.mjs), which reads screenshots with
+// Claude using this machine's Claude Code login.
+const OCR_URL = "http://127.0.0.1:47821/process-image";
+
 document.addEventListener("DOMContentLoaded", () => {
   // ===== DOM Elements =====
   const $ = (id) => document.getElementById(id);
@@ -8,6 +12,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const signinBtn = $("signinBtn");
   const captureBtn = $("captureBtn");
   const screenshotPreview = $("screenshotPreview");
+  const openScreenshotBtn = $("openScreenshotBtn");
   const assignmentForm = $("assignmentForm");
   const submitBtn = $("submitBtn");
   const cancelReviewBtn = $("cancelReviewBtn");
@@ -137,16 +142,22 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       screenshotPreview.src = response.image;
 
-      const localJSON = { image: response.image, labels: ["Math 101","Psych 210","Chemistry 301"] };
+      const { classes = [] } = await chrome.storage.local.get("classes");
+      const labels = classes.map((c) => (typeof c === "string" ? c : c.name)).filter(Boolean);
 
       try {
-        const serverResp = await fetch("https://process-image-server.onrender.com/process-image", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(localJSON)
-        });
-        if (!serverResp.ok) throw new Error(`Server returned ${serverResp.status}`);
-        const json = await serverResp.json();
+        let serverResp;
+        try {
+          serverResp = await fetch(OCR_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ image: response.image, labels })
+          });
+        } catch {
+          throw new Error("the Taskflow companion isn't running. Start it with `npm start` in the companion folder.");
+        }
+        const json = await serverResp.json().catch(() => ({}));
+        if (!serverResp.ok) throw new Error(json.error || `Server returned ${serverResp.status}`);
         console.log("Processed JSON:", json);
 
         assignmentForm.reset();
@@ -169,6 +180,11 @@ document.addEventListener("DOMContentLoaded", () => {
         toast(`Couldn't read the assignment: ${err.message}`, "error");
       }
     });
+  });
+
+  // Data URLs can't be opened from a link, but the tabs API can open them.
+  openScreenshotBtn.addEventListener("click", () => {
+    if (screenshotPreview.src) chrome.tabs.create({ url: screenshotPreview.src });
   });
 
   cancelReviewBtn.addEventListener("click", () => {

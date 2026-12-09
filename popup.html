@@ -21,10 +21,14 @@
     <!-- Sign-in -->
     <section id="signinScreen" class="view hero" hidden>
       <img src="icons/icon.png" class="hero-logo" alt="" />
-      <h1 class="title">Welcome to Taskflow</h1>
-      <p class="subtitle">Turn class assignments into Jira tasks in one click. Sign in to get started.</p>
-      <button id="signinBtn" class="btn btn-primary btn-lg btn-block">Sign in with Atlassian</button>
-      <p class="caption">We only request access to your basic profile.</p>
+      <div class="hero-text">
+        <h1 class="title">Welcome to Taskflow</h1>
+        <p class="subtitle">Turn class assignments into Jira tasks in one click. Sign in to get started.</p>
+        <p class="caption">We only request access to your basic profile.</p>
+      </div>
+      <div class="hero-actions">
+        <button id="signinBtn" class="btn btn-primary btn-lg btn-block">Sign in with Atlassian</button>
+      </div>
     </section>
 
     <!-- Class setup -->
@@ -37,11 +41,11 @@
       <div id="classList" class="class-list"></div>
 
       <div class="setup-actions">
-        <button id="addClassBtn" class="btn btn-dashed btn-block">
+        <button id="addClassBtn" class="btn btn-dashed">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
           Add class
         </button>
-        <button id="saveClassesBtn" class="btn btn-primary btn-lg btn-block">Save classes</button>
+        <button id="saveClassesBtn" class="btn btn-primary">Save classes</button>
       </div>
     </section>
 
@@ -50,16 +54,22 @@
       <div class="hero-icon">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
       </div>
-      <h2 class="title-sm">Capture an assignment</h2>
-      <p class="subtitle" id="subtitleText">Open an assignment page, then capture it. We'll pull out the name, due date and details for you.</p>
-      <button id="captureBtn" class="btn btn-primary btn-lg btn-block">Capture this page</button>
+      <div class="hero-text">
+        <h2 class="title-sm">Capture an assignment</h2>
+        <p class="subtitle" id="subtitleText">Open an assignment page, then capture it. We'll pull out the name, due date and details for you.</p>
+      </div>
+      <div class="hero-actions">
+        <button id="captureBtn" class="btn btn-primary btn-lg btn-block">Capture this page</button>
+      </div>
     </section>
 
     <!-- Processing -->
     <section id="loadingScreen" class="view loading" hidden>
       <div class="spinner" role="status" aria-label="Loading"></div>
-      <h2 class="title-sm">Reading assignment…</h2>
-      <p class="subtitle">This can take a few seconds.</p>
+      <div>
+        <h2 class="title-sm">Reading assignment…</h2>
+        <p class="subtitle">This can take a few seconds.</p>
+      </div>
     </section>
 
     <!-- Review -->
@@ -69,49 +79,59 @@
         <p class="subtitle">Check the details before adding it to Jira.</p>
       </div>
 
-      <div id="screenshotPreviewContainer" class="preview">
-        <img id="screenshotPreview" alt="Captured page" />
-        <span class="preview-badge">
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-          Captured page
-        </span>
-      </div>
+      <form id="assignmentForm" class="review-form">
+        <div class="review-layout">
+          <div class="review-side">
+            <figure id="screenshotPreviewContainer" class="shot">
+              <figcaption class="shot-bar">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                <span>Captured page</span>
+                <button type="button" id="openScreenshotBtn" class="shot-open" title="Open full size" aria-label="Open screenshot full size">
+                  Open
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+                </button>
+              </figcaption>
+              <div class="shot-frame">
+                <img id="screenshotPreview" alt="Screenshot of the captured page" />
+              </div>
+            </figure>
 
-      <div id="assignmentFormContainer">
-        <form id="assignmentForm" class="form">
-          <div class="field">
-            <label class="label" for="name">Name</label>
-            <input id="name" class="input" placeholder="Assignment name" autocomplete="off" />
-          </div>
-
-          <div class="field-row">
-            <div class="field">
-              <label class="label" for="dueDate">Due date</label>
-              <input id="dueDate" class="input" type="date" />
+            <div class="field-row">
+              <div class="field">
+                <label class="label" for="dueDate">Due date</label>
+                <input id="dueDate" class="input" type="date" />
+              </div>
+              <div class="field">
+                <label class="label" for="labels">Class</label>
+                <input id="labels" class="input" placeholder="e.g. Math 101" list="classOptions" autocomplete="off" />
+                <datalist id="classOptions"></datalist>
+              </div>
             </div>
+          </div>
+
+          <div class="review-main">
             <div class="field">
-              <label class="label" for="labels">Class</label>
-              <input id="labels" class="input" placeholder="e.g. Math 101" list="classOptions" autocomplete="off" />
-              <datalist id="classOptions"></datalist>
+              <label class="label" for="name">Name</label>
+              <input id="name" class="input" placeholder="Assignment name" autocomplete="off" />
+            </div>
+
+            <div class="field field-grow">
+              <label class="label" for="description">Description</label>
+              <textarea id="description" class="textarea" placeholder="Brief summary"></textarea>
+            </div>
+
+            <div class="field">
+              <label class="label" for="links">Links <span class="optional">· optional</span></label>
+              <textarea id="links" class="textarea textarea-sm" rows="2" placeholder="One URL per line"></textarea>
             </div>
           </div>
+        </div>
 
-          <div class="field">
-            <label class="label" for="description">Description</label>
-            <textarea id="description" class="textarea" rows="3" placeholder="Brief summary"></textarea>
-          </div>
-
-          <div class="field">
-            <label class="label" for="links">Links <span class="optional">· optional</span></label>
-            <textarea id="links" class="textarea" rows="2" placeholder="One URL per line"></textarea>
-          </div>
-
-          <div class="sticky-footer">
-            <button type="button" id="cancelReviewBtn" class="btn btn-secondary">Cancel</button>
-            <button type="submit" id="submitBtn" class="btn btn-primary">Add to Jira</button>
-          </div>
-        </form>
-      </div>
+        <div class="sticky-footer">
+          <button type="button" id="cancelReviewBtn" class="btn btn-secondary">Cancel</button>
+          <button type="submit" id="submitBtn" class="btn btn-primary">Add to Jira</button>
+        </div>
+      </form>
     </section>
 
   </div>
